@@ -1,0 +1,33 @@
+services:
+  app:
+    image: ghcr.io/${IMAGE_OWNER}/${IMAGE_NAME}:latest
+    container_name: cvkita-app
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file: .env
+    ports:
+      - "127.0.0.1:8080:8080"
+    volumes:
+      - cvkita_uploads:/app/uploads
+
+  db:
+    image: postgres:16-alpine
+    container_name: cvkita-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ${DB_USER}
+      POSTGRES_PASSWORD: ${DB_PASSWORD}
+      POSTGRES_DB: ${DB_NAME}
+    volumes:
+      - cvkita_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  cvkita_pgdata:
+  cvkita_uploads:
