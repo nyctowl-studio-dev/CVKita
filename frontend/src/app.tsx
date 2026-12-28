@@ -1,28 +1,27 @@
-import { useEffect, useState } from 'preact/hooks';
-
-interface HelloResponse {
-  message: string;
-  status: string;
-}
+import { useEffect, useState } from 'preact/hooks'
+import { fetchHello, type HelloResponse } from './api/client'
 
 export function App() {
-  const [data, setData] = useState<HelloResponse | null>(null);
-  const [error, setError] = useState<string | null>(null);
+  const [data, setData] = useState<HelloResponse | null>(null)
+  const [error, setError] = useState<string | null>(null)
 
   useEffect(() => {
-    fetch('/api/hello')
-      .then((res) => {
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        return res.json();
+    const controller = new AbortController()
+
+    fetchHello(controller.signal)
+      .then((json) => setData(json))
+      .catch((err: unknown) => {
+        if (err instanceof DOMException && err.name === 'AbortError') return
+        setError(err instanceof Error ? err.message : 'Unknown error')
       })
-      .then((json: HelloResponse) => setData(json))
-      .catch((err) => setError(err.message));
-  }, []);
+
+    return () => controller.abort()
+  }, [])
 
   return (
-    <main style={{ fontFamily: 'sans-serif', padding: '2rem' }}>
+    <main class="container">
       <h1>CVKita — Hello World</h1>
-      {error && <p style={{ color: 'red' }}>Gagal terhubung ke backend: {error}</p>}
+      {error && <p class="error">Gagal terhubung ke backend: {error}</p>}
       {data ? (
         <p>
           <strong>{data.message}</strong> (status: {data.status})
@@ -31,5 +30,5 @@ export function App() {
         !error && <p>Menghubungkan ke backend...</p>
       )}
     </main>
-  );
+  )
 }
