@@ -1,5 +1,18 @@
 .env
+.env.local
+.env.*.local
 node_modules/
 dist/
+*.log
+coverage.*
+.DS_Store
+.compile
+.test
+# Backend build/runtime artifacts
+backend/cvkita-api
+backend/*.test
+backend/tmp/
+backend/uploads/
+
 .zig-cache/
 zig-out/
