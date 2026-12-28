@@ -21,6 +21,7 @@ export function App() {
   return (
     <main class="container">
       <h1>CVKita — Hello World</h1>
+      <p>CI/CD &amp; deploy test berhasil terhubung.</p>
       {error && <p class="error">Gagal terhubung ke backend: {error}</p>}
       {data ? (
         <p>
