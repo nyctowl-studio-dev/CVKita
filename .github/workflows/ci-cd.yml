@@ -6,9 +6,12 @@ on:
   push:
     branches: [main]
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 permissions:
   contents: read
-  packages: write
 
 jobs:
   test:
@@ -23,28 +26,34 @@ jobs:
           cache: npm
           cache-dependency-path: frontend/package-lock.json
 
-      - name: Build Frontend
+      - name: Check & Build Frontend
         working-directory: frontend
         run: |
           npm ci
+          npm run typecheck
           npm run build
 
       - name: Setup Go
         uses: actions/setup-go@v5
         with:
-          go-version: "1.24"
+          go-version-file: backend/go.mod
+          cache: ${{ hashFiles('backend/go.sum') != '' }}
           cache-dependency-path: backend/go.sum
 
-      - name: Vet & Test Backend
+      - name: Format, Vet & Test Backend
         working-directory: backend
         run: |
+          test -z "$(gofmt -l .)"
           go vet ./...
-          go test ./...
+          go test -race -v ./...
 
   build:
     needs: test
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
     steps:
       - uses: actions/checkout@v4
 
@@ -70,19 +79,24 @@ jobs:
             ${{ steps.repo.outputs.image }}:latest
 
   # Aktifkan kembali saat server staging/VPS sudah siap:
-  # deploy:
-  #   needs: build
-  #   runs-on: ubuntu-latest
-  #   steps:
-  #     - name: Deploy via SSH
-  #       uses: appleboy/ssh-action@v1.2.0
-  #       with:
-  #         host: ${{ secrets.VPS_HOST }}
-  #         username: ${{ secrets.VPS_USER }}
-  #         key: ${{ secrets.VPS_SSH_KEY }}
-  #         port: ${{ secrets.VPS_PORT }}
-  #         script: |
-  #           cd /opt/cvkita
-  #           docker compose pull app
-  #           docker compose up -d --no-deps app
-  #           docker image prune -f
+deploy:
+  needs: build
+  runs-on: ubuntu-latest
+
+  steps:
+    - name: Deploy via SSH
+      uses: appleboy/ssh-action@v1.2.0
+      with:
+        host: ${{ secrets.VPS_HOST }}
+        username: ${{ secrets.VPS_USER }}
+        key: ${{ secrets.VPS_SSH_KEY }}
+        port: ${{ secrets.VPS_PORT }}
+        script: |
+          set -e
+
+          cd /opt/cvkita
+
+          docker compose pull app
+          docker compose up -d --no-deps app
+
+          docker image prune -f
