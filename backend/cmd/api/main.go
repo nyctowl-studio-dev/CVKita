@@ -28,7 +28,7 @@ type errorResponse struct {
 }
 
 func main() {
-	port := envOrDefault("APP_PORT", "8080")
+	port := envOrDefault("APP_PORT", "9292")
 	distDir := envOrDefault("DIST_DIR", "./dist")
 
 	server := &http.Server{

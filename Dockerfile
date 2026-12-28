@@ -37,7 +37,7 @@ COPY --from=backend-builder /src/backend/dist /app/dist
 COPY --from=backend-builder /src/backend/migrations /app/migrations
 
 USER appuser
-EXPOSE 8080
+EXPOSE 9292
 HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
-    CMD wget -qO- "http://127.0.0.1:${APP_PORT:-8080}/api/health" >/dev/null || exit 1
+    CMD wget -qO- "http://127.0.0.1:${APP_PORT:-9292}/api/health" >/dev/null || exit 1
 CMD ["/app/cvkita-api"]
