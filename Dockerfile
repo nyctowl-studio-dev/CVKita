@@ -4,9 +4,9 @@ WORKDIR /src/frontend
 ARG SKIP_TESTS=false
 
 COPY frontend/package*.json ./
-RUN npm install
+RUN npm ci
 COPY frontend/ ./
-RUN if [ "$SKIP_TESTS" != "true" ]; then npm run lint --if-present; fi \
+RUN if [ "$SKIP_TESTS" != "true" ]; then npm run typecheck && npm run lint --if-present; fi \
     && npm run build
 
 # --- Stage 2: Build Go Backend ---
@@ -37,5 +37,7 @@ COPY --from=backend-builder /src/backend/dist /app/dist
 COPY --from=backend-builder /src/backend/migrations /app/migrations
 
 USER appuser
-EXPOSE 8080
+EXPOSE 9292
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+    CMD wget -qO- "http://127.0.0.1:${APP_PORT:-9292}/api/health" >/dev/null || exit 1
 CMD ["/app/cvkita-api"]

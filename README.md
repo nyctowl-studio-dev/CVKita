@@ -23,7 +23,7 @@ cvkita/
 │   ├── src/
 │   ├── package.json
 │   ├── package-lock.json
-│   └── vite.config.ts            # Proxy /api ke :8080 saat local dev
+│   └── vite.config.ts            # Proxy /api ke :9292 saat local dev
 ├── ml/                           # Diabaikan Docker (.dockerignore) untuk MVP
 ├── Dockerfile                    # Multi-stage build (Preact -> Go -> Alpine)
 ├── compose.yaml                  # Orkestrasi app + PostgreSQL + volumes
@@ -73,21 +73,21 @@ Jalankan **PostgreSQL di Docker**, lalu jalankan **Backend Go** dan **Frontend P
 ```bash
 docker compose up -d db
 ```
-*(Gunakan target `db` saja agar container `app` tidak bentrok dengan port `:8080`.)*
+*(Gunakan target `db` saja agar container `app` tidak bentrok dengan port `:9292`.)*
 
 ### Terminal 2 — Jalankan Backend Go
 ```bash
 cd backend
 go run ./cmd/api
 ```
-Backend berjalan di `http://localhost:8080`.
+Backend berjalan di `http://localhost:9292`.
 
 ### Terminal 3 — Jalankan Frontend Preact
 ```bash
 cd frontend
 npm run dev
 ```
-Buka **`http://localhost:5173`**. Request ke `/api/*` otomatis di-proxy oleh Vite ke `http://127.0.0.1:8080`.
+Buka **`http://localhost:5173`**. Request ke `/api/*` otomatis di-proxy oleh Vite ke `http://127.0.0.1:9292`.
 
 ---
 
@@ -113,7 +113,7 @@ cd backend && go vet ./... && go test ./... && cd ..
   ```
 - **Jalankan container hasil build:**
   ```bash
-  docker run --rm -p 8080:8080 --env-file .env cvkita:dev
+  docker run --rm -p 9292:9292 --env-file .env cvkita:dev
   ```
 
 ### Pull & Jalankan Image Terbaru dari GHCR
@@ -161,5 +161,5 @@ docker compose up -d
 | `npm ci` gagal karena `package-lock.json` tidak ada | Jalankan `cd frontend && npm install` lalu commit `frontend/package-lock.json`. |
 | `go mod download` gagal karena versi Go lebih lama | Pastikan versi `FROM golang:...-alpine` di `Dockerfile` dan `go-version` di CI sama atau lebih tinggi dari versi di `backend/go.mod`. |
 | `docker pull` gagal (`denied` / `unauthorized`) | Pastikan sudah `docker login ghcr.io` menggunakan PAT dengan scope `read:packages` dan nama `IMAGE_OWNER` huruf kecil semua. |
-| Port `8080` sudah dipakai saat `go run` | Hentikan container `app` dengan `docker compose stop app` (cukup biarkan `db` yang jalan). |
-| Frontend tidak bisa akses `/api/*` saat dev | Pastikan `server.proxy` untuk `/api` di `frontend/vite.config.ts` mengarah ke `http://127.0.0.1:8080`. |
+| Port `9292` sudah dipakai saat `go run` | Hentikan container `app` dengan `docker compose stop app` (cukup biarkan `db` yang jalan). |
+| Frontend tidak bisa akses `/api/*` saat dev | Pastikan `server.proxy` untuk `/api` di `frontend/vite.config.ts` mengarah ke `http://127.0.0.1:9292`. |
