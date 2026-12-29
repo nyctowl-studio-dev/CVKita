@@ -6,6 +6,8 @@ services:
     depends_on:
       db:
         condition: service_healthy
+      mailpit:
+        condition: service_started
     env_file: .env
     ports:
       - "127.0.0.1:9292:9292"
@@ -22,11 +24,20 @@ services:
       POSTGRES_DB: ${DB_NAME}
     volumes:
       - cvkita_pgdata:/var/lib/postgresql/data
+      - ./backend/migrations/setup.sql:/docker-entrypoint-initdb.d/01-setup.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U ${DB_USER} -d ${DB_NAME}"]
       interval: 5s
       timeout: 5s
       retries: 5
+
+  mailpit:
+    image: axllent/mailpit:latest
+    container_name: cvkita-mailpit
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8025:8025" # Web UI untuk lihat email masuk
+      - "127.0.0.1:1025:1025" # SMTP port
 
 volumes:
   cvkita_pgdata:
