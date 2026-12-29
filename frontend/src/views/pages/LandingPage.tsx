@@ -1,7 +1,7 @@
 import { useLandingController } from '../../controllers/useLandingController'
+import { ExampleProfileCard } from '../components/ExampleProfileCard'
 import { Footer } from '../components/Footer'
 import { Header } from '../components/Header'
-import { ArrowRightIcon, RefreshIcon } from '../components/Icons'
 import { JobRow } from '../components/JobRow'
 
 interface LandingPageProps {
@@ -10,22 +10,16 @@ interface LandingPageProps {
 
 export function LandingPage({ onNavigate }: LandingPageProps) {
   const {
-    connection,
-    retryConnection,
-    highlights,
-    jobTypeFilters,
-    selectedJobType,
-    selectJobType,
-    resetJobFilter,
-    jobsState,
-    filteredJobs,
-    totalJobsCount,
+    sampleProfile,
     audienceTab,
-    setAudienceTab,
+    selectTab,
+    handleTabKeyDown,
     activeSteps,
+    latestJobs,
+    jobsState,
   } = useLandingController()
 
-  const handleNav = (to: string) => (event: MouseEvent) => {
+  const handleClick = (to: string) => (event: MouseEvent) => {
     event.preventDefault()
     onNavigate(to)
   }
@@ -35,173 +29,57 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
       <Header onNavigate={onNavigate} />
 
       <main class="shell-main">
-        <div class="container index-layout">
-          {/* Left rail (220px desktop): filters & live index metadata */}
-          <aside class="left-rail" aria-label="Filter dan ringkasan indeks">
-            <section class="rail-section">
-              <div class="mono-label">TIPE KERJA</div>
-              <div class="filter-list" role="group" aria-label="Filter tipe pekerjaan">
-                {jobTypeFilters.map((filter) => (
-                  <button
-                    key={filter}
-                    type="button"
-                    class="filter-btn"
-                    aria-pressed={selectedJobType === filter}
-                    onClick={() => selectJobType(filter)}
-                  >
-                    <span>{filter}</span>
-                    {filter === 'Semua' && <span class="mono-meta">{totalJobsCount}</span>}
-                  </button>
-                ))}
-              </div>
-            </section>
-
-            <section class="rail-section">
-              <div class="mono-label">RINGKASAN INDEKS</div>
-              <dl class="meta-kv">
-                <div class="meta-kv-row">
-                  <dt>Pratinjau loker</dt>
-                  <dd>{totalJobsCount}</dd>
-                </div>
-                <div class="meta-kv-row">
-                  <dt>Pelacakan</dt>
-                  <dd>Global / UMKM</dd>
-                </div>
-                <div class="meta-kv-row">
-                  <dt>Rating</dt>
-                  <dd>1–5</dd>
-                </div>
-                <div class="meta-kv-row">
-                  <dt>Server</dt>
-                  <dd>
-                    {connection.status === 'loading' && 'Cek...'}
-                    {connection.status === 'connected' && 'Aktif'}
-                    {connection.status === 'error' && 'Terputus'}
-                  </dd>
-                </div>
-              </dl>
-            </section>
-          </aside>
-
-          {/* Main column (max 680px desktop): sharp masthead + hairline job index */}
-          <div class="main-column">
-            <section class="index-masthead" aria-labelledby="masthead-heading">
-              <div class="masthead-eyebrow">
-                <span class="status-line">
-                  <span class="status-dot status-dot--accent" aria-hidden="true" />
-                  <span class="mono-label">INDEKS LOWONGAN UMKM</span>
-                </span>
-                <span class="mono-meta">OPEN TO WORK · MVP</span>
-              </div>
-
-              <h1 id="masthead-heading" class="masthead-title">
-                Papan lowongan dan rekam jejak kerja UMKM.
+        {/* A. Hero + B. Contoh CV */}
+        <section class="section section--hero" aria-labelledby="hero-title">
+          <div class="container hero-grid">
+            <div>
+              <h1 id="hero-title" class="hero-title">
+                Kerja Anda tercatat, bukan sekadar ditulis.
               </h1>
-              <p class="masthead-lead">
-                CVKita menghubungkan pelamar dan UMKM lewat riwayat diterima kerja yang tercatat,
-                ulasan skala 1–5, dan komentar langsung di tiap CV maupun loker.
+              <p class="hero-subtitle">
+                Lamar kerja di UMKM, lalu kumpulkan riwayat dan ulasan dari tempat Anda bekerja.
               </p>
-
-              <div class="masthead-actions">
-                <a href="/register" class="btn btn-primary" onClick={handleNav('/register')}>
-                  <span>Buat profil</span>
-                  <ArrowRightIcon size={15} />
+              <div class="hero-actions">
+                <a href="/register" class="btn btn-primary" onClick={handleClick('/register')}>
+                  Buat profil
                 </a>
-                <a href="/#indeks" class="btn btn-secondary" onClick={handleNav('/#indeks')}>
-                  Lihat indeks loker
+                <a href="/jobs" class="btn btn-secondary" onClick={handleClick('/jobs')}>
+                  Lihat loker
                 </a>
               </div>
-            </section>
+            </div>
 
-            <section id="indeks" aria-labelledby="indeks-heading">
-              <div class="feed-toolbar">
-                <h2 id="indeks-heading" class="mono-label" style={{ margin: 0 }}>
-                  LOWONGAN TERBARU · {selectedJobType}
-                </h2>
-                <span class="mono-meta">
-                  {filteredJobs.length} / {totalJobsCount} posisi
-                </span>
-              </div>
-
-              {jobsState === 'loading' && (
-                <div class="state-panel" role="status">
-                  <h3 class="state-title">Memuat daftar lowongan</h3>
-                  <p class="state-desc">Sedang mengambil data terbaru dari server.</p>
-                </div>
-              )}
-
-              {jobsState === 'error' && (
-                <div class="state-panel state-panel--error" role="alert">
-                  <h3 class="state-title state-error">Gagal memuat lowongan</h3>
-                  <p class="state-desc">Terjadi kendala saat menyiapkan indeks lowongan.</p>
-                  <button type="button" class="btn btn-secondary" onClick={resetJobFilter}>
-                    <RefreshIcon size={14} />
-                    <span>Muat ulang</span>
-                  </button>
-                </div>
-              )}
-
-              {jobsState === 'ready' && filteredJobs.length === 0 && (
-                <div class="state-panel">
-                  <h3 class="state-title">Belum ada lowongan pada tipe ini</h3>
-                  <p class="state-desc">
-                    Pilih tipe kerja lain atau tampilkan seluruh lowongan yang tersedia.
-                  </p>
-                  <button type="button" class="btn btn-secondary" onClick={resetJobFilter}>
-                    Tampilkan semua
-                  </button>
-                </div>
-              )}
-
-              {jobsState === 'ready' && filteredJobs.length > 0 && (
-                <div class="job-list">
-                  {filteredJobs.map((job) => (
-                    <JobRow
-                      key={job.slug}
-                      job={job}
-                      onOpenJob={(slug) => onNavigate(`/jobs/${encodeURIComponent(slug)}`)}
-                    />
-                  ))}
-                </div>
-              )}
-            </section>
-
-            <section id="tentang" class="notes-block" aria-labelledby="tentang-heading">
-              <h2 id="tentang-heading" class="mono-label" style={{ margin: 0 }}>
-                PRINSIP PLATFORM
-              </h2>
-              <ol class="notes-list">
-                {highlights.map((item) => (
-                  <li key={item.id} class="notes-item">
-                    <span class="mono-label" style={{ paddingTop: '2px' }}>
-                      {item.code}
-                    </span>
-                    <div>
-                      <h3 class="notes-title">{item.title}</h3>
-                      <p class="notes-desc">{item.description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </section>
+            <ExampleProfileCard profile={sampleProfile} />
           </div>
+        </section>
 
-          {/* Right rail (280px desktop): how it works + compact CTA */}
-          <aside class="right-rail" aria-label="Panduan singkat dan aksi akun">
-            <section id="cara-kerja" class="panel-box" aria-labelledby="cara-kerja-heading">
-              <h2 id="cara-kerja-heading" class="mono-label" style={{ margin: 0 }}>
-                CARA KERJA
+        {/* C. Cara kerja */}
+        <section
+          id="cara-kerja"
+          class="section section--bordered"
+          aria-labelledby="cara-kerja-title"
+        >
+          <div class="container">
+            <div class="section-head">
+              <h2 id="cara-kerja-title" class="section-title">
+                Cara kerja
               </h2>
 
-              <div class="tablist" role="tablist" aria-label="Pilih alur pengguna">
+              <div
+                class="tabs"
+                role="tablist"
+                aria-label="Pilih peran"
+                onKeyDown={handleTabKeyDown}
+              >
                 <button
                   type="button"
                   role="tab"
                   class="tab-btn"
-                  id="tab-applicant"
+                  id="tab-pelamar"
                   aria-selected={audienceTab === 'applicant'}
-                  aria-controls="panel-steps"
-                  onClick={() => setAudienceTab('applicant')}
+                  aria-controls="panel-cara-kerja"
+                  tabIndex={audienceTab === 'applicant' ? 0 : -1}
+                  onClick={() => selectTab('applicant')}
                 >
                   Pelamar
                 </button>
@@ -209,58 +87,111 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
                   type="button"
                   role="tab"
                   class="tab-btn"
-                  id="tab-company"
+                  id="tab-umkm"
                   aria-selected={audienceTab === 'company'}
-                  aria-controls="panel-steps"
-                  onClick={() => setAudienceTab('company')}
+                  aria-controls="panel-cara-kerja"
+                  tabIndex={audienceTab === 'company' ? 0 : -1}
+                  onClick={() => selectTab('company')}
                 >
                   UMKM
                 </button>
               </div>
+            </div>
 
-              <div
-                id="panel-steps"
-                role="tabpanel"
-                aria-labelledby={audienceTab === 'applicant' ? 'tab-applicant' : 'tab-company'}
-              >
-                <ol class="compact-steps">
-                  {activeSteps.map((step) => (
-                    <li key={`${audienceTab}-${step.number}`} class="compact-step">
-                      <span class="mono-label" style={{ paddingTop: '2px' }}>
-                        {step.number}
-                      </span>
-                      <div>
-                        <h3 class="compact-step-title">{step.title}</h3>
-                        <p class="compact-step-desc">{step.description}</p>
-                      </div>
-                    </li>
-                  ))}
-                </ol>
-              </div>
-            </section>
+            <div
+              id="panel-cara-kerja"
+              role="tabpanel"
+              aria-labelledby={audienceTab === 'applicant' ? 'tab-pelamar' : 'tab-umkm'}
+            >
+              <ol class="steps-list">
+                {activeSteps.map((step) => (
+                  <li key={`${audienceTab}-${step.number}`} class="step-row">
+                    <span class="step-number">{step.number}</span>
+                    <div>
+                      <h3 class="item-title">{step.title}</h3>
+                      <p class="step-desc">{step.description}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
 
-            <section class="panel-box" aria-labelledby="rail-cta-heading">
-              <div class="mono-label">MULAI</div>
-              <h2 id="rail-cta-heading" class="rail-cta-title">
-                Satu akun untuk melamar atau merekrut.
+        {/* D. Loker terbaru */}
+        <section class="section section--bordered" aria-labelledby="loker-terbaru-title">
+          <div class="container">
+            <div class="jobs-header">
+              <h2 id="loker-terbaru-title" class="section-title">
+                Loker terbaru
               </h2>
-              <p class="rail-cta-desc">
-                Pilih peran sebagai Pelamar atau UMKM saat proses onboarding selesai.
-              </p>
-              <div class="auth-actions">
-                <a href="/register" class="btn btn-primary" onClick={handleNav('/register')}>
-                  Daftar sekarang
-                </a>
-                <a href="/login" class="btn btn-secondary" onClick={handleNav('/login')}>
-                  Masuk
-                </a>
+            </div>
+
+            {jobsState === 'loading' && (
+              <div class="state-block" role="status">
+                <h3 class="state-title">Memuat loker terbaru</h3>
+                <p class="state-desc">Mohon tunggu sebentar.</p>
               </div>
-            </section>
-          </aside>
-        </div>
+            )}
+
+            {jobsState === 'error' && (
+              <div class="state-block" role="alert">
+                <h3 class="state-title state-title--danger">Gagal memuat loker</h3>
+                <p class="state-desc">Silakan muat ulang halaman beberapa saat lagi.</p>
+              </div>
+            )}
+
+            {jobsState === 'empty' && (
+              <div class="state-block">
+                <h3 class="state-title">Belum ada loker tersedia</h3>
+                <p class="state-desc">
+                  Lowongan publik akan ditampilkan di sini setelah daftar loker tersedia dari server.
+                </p>
+                <div class="state-action">
+                  <a href="/jobs" class="btn btn-secondary" onClick={handleClick('/jobs')}>
+                    Semua loker
+                  </a>
+                </div>
+              </div>
+            )}
+
+            {jobsState === 'ready' && latestJobs.length > 0 && (
+              <>
+                <div class="job-list">
+                  {latestJobs.slice(0, 3).map((job) => (
+                    <JobRow
+                      key={job.slug}
+                      job={job}
+                      onOpenJob={(slug) => onNavigate(`/jobs/${encodeURIComponent(slug)}`)}
+                    />
+                  ))}
+                </div>
+                <div class="jobs-more">
+                  <a href="/jobs" class="text-link" onClick={handleClick('/jobs')}>
+                    Semua loker
+                  </a>
+                </div>
+              </>
+            )}
+          </div>
+        </section>
+
+        {/* E. Penutup */}
+        <section class="section section--bordered" aria-labelledby="penutup-title">
+          <div class="container">
+            <h2 id="penutup-title" class="section-title">
+              Mulai dari satu profil.
+            </h2>
+            <div class="closing-actions">
+              <a href="/register" class="btn btn-primary" onClick={handleClick('/register')}>
+                Daftar
+              </a>
+            </div>
+          </div>
+        </section>
       </main>
 
-      <Footer connection={connection} onRetryConnection={retryConnection} />
+      <Footer onNavigate={onNavigate} />
     </div>
   )
 }

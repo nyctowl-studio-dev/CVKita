@@ -1,55 +1,34 @@
-import type { BackendConnectionState } from '../../models/landingModel'
-import { RefreshIcon } from './Icons'
-
 interface FooterProps {
-  connection: BackendConnectionState
-  onRetryConnection: () => void
+  onNavigate: (to: string) => void
 }
 
-export function Footer({ connection, onRetryConnection }: FooterProps) {
+export function Footer({ onNavigate }: FooterProps) {
+  const handleClick = (to: string) => (event: MouseEvent) => {
+    event.preventDefault()
+    onNavigate(to)
+  }
+
   return (
     <footer class="site-footer">
       <div class="container footer-inner">
-        <div class="status-line" style={{ gap: '10px' }}>
-          <strong class="font-serif" style={{ fontSize: '16px', fontWeight: 600 }}>
-            CVKita
-          </strong>
-          <span class="mono-meta">Indeks lowongan &amp; rekam jejak UMKM</span>
-        </div>
+        <a href="/" class="brand" onClick={handleClick('/')}>
+          CVKita
+        </a>
 
-        <div class="footer-meta">
-          {connection.status === 'loading' && (
-            <span class="status-line" role="status">
-              <span class="status-dot" aria-hidden="true" />
-              <span class="mono-label">MEMERIKSA API</span>
-            </span>
-          )}
-
-          {connection.status === 'connected' && (
-            <span class="status-line" role="status" title={connection.message}>
-              <span class="status-dot status-dot--ink" aria-hidden="true" />
-              <span class="mono-label">API TERHUBUNG</span>
-            </span>
-          )}
-
-          {connection.status === 'error' && (
-            <span class="inline-error" role="alert">
-              <span class="status-dot status-dot--danger" aria-hidden="true" />
-              <span>API belum terhubung</span>
-              <button
-                type="button"
-                class="btn-link"
-                style={{ fontSize: '12px' }}
-                onClick={onRetryConnection}
-              >
-                <RefreshIcon size={12} />
-                <span>Coba lagi</span>
-              </button>
-            </span>
-          )}
-
-          <span class="mono-meta">© 2026 CVKita</span>
-        </div>
+        <nav class="footer-links" aria-label="Navigasi footer">
+          <a href="/jobs" class="header-link" onClick={handleClick('/jobs')}>
+            Loker
+          </a>
+          <a href="/#cara-kerja" class="header-link" onClick={handleClick('/#cara-kerja')}>
+            Cara kerja
+          </a>
+          <a href="/login" class="header-link" onClick={handleClick('/login')}>
+            Masuk
+          </a>
+          <a href="/register" class="header-link" onClick={handleClick('/register')}>
+            Daftar
+          </a>
+        </nav>
       </div>
     </footer>
   )
