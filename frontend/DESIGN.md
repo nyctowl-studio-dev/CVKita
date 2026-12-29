@@ -30,7 +30,7 @@ body { background: var(--bg); color: var(--ink); font-family: "Schibsted Grotesk
 
 - Warna hanya dari token. Di Tailwind pakai `bg-[var(--accent)]` atau daftarkan di theme.
 - `--accent` untuk tombol utama, tautan, dan teks status.
-- `--gold` hanya untuk garis bawah tab aktif dan tombol di blok navy (teks tombol `--ink`). Jangan untuk teks atau garis fokus di latar putih.
+- `--gold` hanya untuk garis bawah tab aktif, tombol di blok navy (teks tombol `--ink`), dan border hover elemen berlatar navy. Jangan untuk teks atau garis fokus di latar putih.
 - Di blok navy: teks putih, garis fokus `--gold`.
 - `--border-control` untuk garis input dan tombol sekunder.
 - `--danger` hanya untuk error, hapus, dan blokir.
