@@ -2,15 +2,16 @@ import { useCallback, useEffect, useState } from 'preact/hooks'
 
 export type AppRoute =
   | { kind: 'landing' }
+  | { kind: 'jobs' }
+  | { kind: 'job'; slug: string }
   | { kind: 'login'; next: string | null }
   | { kind: 'register' }
-  | { kind: 'job'; slug: string }
   | { kind: 'not-found'; path: string }
 
 function sanitizeNextParam(raw: string | null): string | null {
   if (!raw) return null
-  // Sesuai DESIGN.md: `next` hanya boleh path internal (diawali `/`, bukan `//`).
-  if (!raw.startsWith('/') || raw.startsWith('//')) return null
+  // Hanya path internal: diawali `/`, bukan `//`, tanpa backslash.
+  if (!raw.startsWith('/') || raw.startsWith('//') || raw.includes('\\')) return null
   return raw
 }
 
@@ -20,18 +21,21 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   if (cleanPath === '/' || cleanPath === '') {
     return { kind: 'landing' }
   }
-  if (cleanPath === '/login') {
-    const params = new URLSearchParams(search)
-    return { kind: 'login', next: sanitizeNextParam(params.get('next')) }
-  }
-  if (cleanPath === '/register') {
-    return { kind: 'register' }
+  if (cleanPath === '/jobs') {
+    return { kind: 'jobs' }
   }
   if (cleanPath.startsWith('/jobs/')) {
     const slug = decodeURIComponent(cleanPath.slice('/jobs/'.length))
     if (slug.length > 0 && !slug.includes('/')) {
       return { kind: 'job', slug }
     }
+  }
+  if (cleanPath === '/login') {
+    const params = new URLSearchParams(search)
+    return { kind: 'login', next: sanitizeNextParam(params.get('next')) }
+  }
+  if (cleanPath === '/register') {
+    return { kind: 'register' }
   }
 
   return { kind: 'not-found', path: cleanPath }
