@@ -161,6 +161,30 @@ export const SAMPLE_JOBS: readonly JobPreview[] = [
     isHiringUrgent: false,
     skills: ['Persiapan bahan', 'Kebersihan', 'Kerja tim'],
   },
+  {
+    slug: 'operator-sablon-karya-lokal-studio',
+    title: 'Operator Sablon & Finishing',
+    company: 'Karya Lokal Sablon',
+    companySlug: 'karya-lokal-sablon',
+    type: 'Penuh Waktu',
+    location: 'Surabaya',
+    salaryRange: 'Rp2,7 – 3,4 jt',
+    postedLabel: '4 hari lalu',
+    isHiringUrgent: true,
+    skills: ['Sablon plastisol', 'QC kain', 'Perawatan alat'],
+  },
+  {
+    slug: 'kurir-antar-pesanan-laundry-bersih-kilat',
+    title: 'Kurir Antar Jemput Laundry',
+    company: 'Laundry Bersih Rapi',
+    companySlug: 'laundry-bersih-rapi',
+    type: 'Shift',
+    location: 'Depok',
+    salaryRange: 'Rp2,2 – 2,8 jt',
+    postedLabel: '5 hari lalu',
+    isHiringUrgent: false,
+    skills: ['SIM C', 'Rute lokal', 'Pencatatan nota'],
+  },
 ]
 
 export async function fetchSystemStatus(signal?: AbortSignal): Promise<HelloResponse> {
