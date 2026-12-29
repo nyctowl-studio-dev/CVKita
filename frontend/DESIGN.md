@@ -34,6 +34,7 @@ Arah visual: **editorial social & job index** yang tajam, padat, dan hidup — l
   outline: 2px solid var(--ink-primary);
   outline-offset: 2px;
 }
+```
 
 ## 2. Tipografi
 
@@ -55,7 +56,7 @@ Arah visual: **editorial social & job index** yang tajam, padat, dan hidup — l
 
 | Komponen | Aturan |
 | --- | --- |
-| Button | primary (pine), secondary (outline), danger; tinggi 40px; state loading dan disabled |
+| Button | primary (ink), secondary (outline), danger; tinggi 40px; state loading dan disabled |
 | Field | label selalu tampil, pesan error di bawah field |
 | Tombol Google | ikuti panduan branding Google (logo G resmi), teks "Lanjutkan dengan Google" |
 | Status | titik 6px + label mono (`OPEN TO WORK`), bukan pill warna-warni |
