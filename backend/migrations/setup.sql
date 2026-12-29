@@ -170,7 +170,11 @@ CREATE TABLE slug_history (
 
 -- ===== Data awal =====
 INSERT INTO roles (code, name, is_system) VALUES
-  ('applicant', 'Pelamar', true), ('company', 'UMKM', true), ('admin', 'Admin', true);
+  ('applicant', 'Pelamar', true),
+  ('company', 'UMKM', true),
+  ('admin', 'Admin', true),
+  ('engine', 'Engine', true)
+ON CONFLICT (code) DO NOTHING;
 INSERT INTO work_statuses (code, name) VALUES
   ('open_to_work', 'Open To Work'), ('open_to_intern', 'Open To Intern');
 INSERT INTO job_types (code, name) VALUES ('kerja', 'Kerja'), ('magang', 'Magang');
