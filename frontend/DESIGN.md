@@ -1,24 +1,39 @@
-# CVKita — Frontend Design
+# CVKita — Frontend Design & Anti-Slop Rules
 
-Stack: Preact + Tailwind CSS. Arah: *editorial social*: tenang, kredibel, buatan manusia. Light mode saja untuk MVP.
+Stack: Preact + Tailwind CSS. Light mode saja untuk MVP.
+Arah visual: **editorial social & job index** yang tajam, padat, dan hidup — lebih dekat ke papan lowongan/jurnal independen daripada landing page SaaS atau brosur pemasaran.
+
+---
 
 ## 1. Token warna
 
 ```css
 :root {
-  --bg-canvas:#F7F5F0; --bg-surface:#FFFFFF; --bg-subtle:#EFECE5;
-  --ink-primary:#1C1B18; --ink-secondary:#4D4942; --ink-muted:#6E695F;
-  --border-hairline:#E3DFD7; --border-strong:#C9C3B8;
-  --accent-primary:#1F4E3D; --accent-primary-hover:#173B2E; --accent-primary-soft:#E8EFEA;
-  --signal-highlight:#B85A3A; --signal-soft:#F6ECE8;
-  --danger:#9B2C2C;
-}
-:focus-visible { outline:2px solid var(--accent-primary); outline-offset:2px; }
-```
+  /* Basis netral dingin (tanpa krem #F7F5F0, tanpa dark neon) */
+  --bg-canvas: #FAFAFA;
+  --bg-surface: #FFFFFF;
+  --bg-subtle: #F2F2EF;
 
-- Aksen maksimal sekitar 10% layar. Tanpa gradasi.
-- `--signal-highlight` hanya untuk titik "sedang merekrut" atau pin, bukan teks kecil.
-- `--danger` hanya untuk error dan aksi hapus/blokir.
+  /* Tinta & garis */
+  --ink-primary: #141413;
+  --ink-secondary: #4A4A46;
+  --ink-muted: #666660;
+  --border-hairline: #E3E3DE;
+  --border-strong: #C9C9C2;
+
+  /* Aksen tunggal mikro — Signal Vermilion */
+  --accent-primary: #C93B1F;
+  --accent-soft: #FBECE8;
+
+  /* Error & aksi destruktif */
+  --danger: #9B2C2C;
+  --danger-soft: #FDF2F2;
+}
+
+:focus-visible {
+  outline: 2px solid var(--ink-primary);
+  outline-offset: 2px;
+}
 
 ## 2. Tipografi
 
