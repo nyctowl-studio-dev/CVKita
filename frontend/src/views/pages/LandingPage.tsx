@@ -177,13 +177,13 @@ export function LandingPage({ onNavigate }: LandingPageProps) {
         </section>
 
         {/* E. Penutup */}
-        <section class="section section--bordered" aria-labelledby="penutup-title">
+        <section class="section section--closing" aria-labelledby="penutup-title">
           <div class="container">
             <h2 id="penutup-title" class="section-title">
               Mulai dari satu profil.
             </h2>
             <div class="closing-actions">
-              <a href="/register" class="btn btn-primary" onClick={handleClick('/register')}>
+              <a href="/register" class="btn btn-gold" onClick={handleClick('/register')}>
                 Daftar
               </a>
             </div>
