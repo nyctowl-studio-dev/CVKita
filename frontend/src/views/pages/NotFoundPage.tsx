@@ -1,5 +1,3 @@
-import { ArrowLeftIcon } from '../components/Icons'
-
 interface NotFoundPageProps {
   path: string
   onNavigate: (to: string) => void
@@ -12,17 +10,16 @@ export function NotFoundPage({ path, onNavigate }: NotFoundPageProps) {
   }
 
   return (
-    <main class="auth-page">
-      <div class="auth-card">
-        <span class="mono-label">404</span>
-        <h1 class="auth-title">Halaman tidak ditemukan</h1>
-        <p class="auth-desc">
-          Rute <span class="mono-meta">{path}</span> belum tersedia di aplikasi CVKita.
-        </p>
-        <div class="auth-actions">
+    <main class="solo-page">
+      <div class="solo-box">
+        <a href="/" class="brand" onClick={handleHome}>
+          CVKita
+        </a>
+        <h1 class="solo-title">Halaman tidak ditemukan</h1>
+        <p class="solo-desc">Alamat {path} tidak tersedia di CVKita.</p>
+        <div class="solo-actions">
           <a href="/" class="btn btn-primary" onClick={handleHome}>
-            <ArrowLeftIcon size={15} />
-            <span>Kembali ke beranda</span>
+            Kembali ke beranda
           </a>
         </div>
       </div>

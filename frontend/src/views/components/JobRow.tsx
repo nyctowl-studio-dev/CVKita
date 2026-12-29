@@ -1,8 +1,7 @@
-import type { JobPreview } from '../../models/landingModel'
-import { ArrowRightIcon, MapPinIcon } from './Icons'
+import type { JobSummary } from '../../models/jobModel'
 
 interface JobRowProps {
-  job: JobPreview
+  job: JobSummary
   onOpenJob: (slug: string) => void
 }
 
@@ -15,38 +14,21 @@ export function JobRow({ job, onOpenJob }: JobRowProps) {
   }
 
   return (
-    <article class="job-row">
-      <div class="job-main">
-        <div class="job-heading">
-          <h3 class="job-title">{job.title}</h3>
-          {job.isHiringUrgent && (
-            <span class="status-line">
-              <span class="status-dot status-dot--signal" aria-hidden="true" />
-              <span class="mono-label">SEDANG MEREKRUT</span>
-            </span>
-          )}
-        </div>
-        <p class="job-company">{job.company}</p>
-        <div class="job-meta mono-meta">
+    <a href={href} class="job-row" onClick={handleClick}>
+      <div>
+        <h3 class="item-title">{job.title}</h3>
+        <div class="job-row-meta">
+          <span>{job.company}</span>
           <span>{job.type}</span>
-          <span aria-hidden="true">·</span>
-          <span class="status-line" style={{ gap: '4px' }}>
-            <MapPinIcon size={13} />
-            <span>{job.location}</span>
-          </span>
-          <span aria-hidden="true">·</span>
-          <span>{job.postedLabel}</span>
+          <span>{job.location}</span>
+          {job.isHiring && <span class="status">Sedang merekrut</span>}
         </div>
-        <p class="job-skills">{job.skills.join(' · ')}</p>
       </div>
 
-      <div class="job-side">
-        <span class="job-salary">{job.salaryRange}</span>
-        <a href={href} class="btn-link" onClick={handleClick}>
-          <span>Lihat loker</span>
-          <ArrowRightIcon size={15} />
-        </a>
+      <div class="job-row-side">
+        <span>{job.salary}</span>
+        <span class="meta-text tabular-nums">{job.postedDate}</span>
       </div>
-    </article>
+    </a>
   )
 }

@@ -1,55 +1,42 @@
-import { useCallback, useMemo, useState } from 'preact/hooks'
-import {
-  APPLICANT_STEPS,
-  COMPANY_STEPS,
-  JOB_TYPE_FILTERS,
-  PLATFORM_HIGHLIGHTS,
-  SAMPLE_JOBS,
-  filterJobsByType,
-  type JobPreview,
-  type JobPreviewState,
-  type JobTypeFilter,
-} from '../models/landingModel'
-import { useConnectionController } from './useConnectionController'
+import { useCallback, useState } from 'preact/hooks'
+import { APPLICANT_STEPS, COMPANY_STEPS, SAMPLE_PROFILE } from '../models/landingModel'
+import type { JobListState, JobSummary } from '../models/jobModel'
 
 export type AudienceTab = 'applicant' | 'company'
 
 export function useLandingController() {
-  const { connection, retryConnection } = useConnectionController()
-  const [selectedJobType, setSelectedJobType] = useState<JobTypeFilter>('Semua')
   const [audienceTab, setAudienceTab] = useState<AudienceTab>('applicant')
-  const [jobs] = useState<readonly JobPreview[]>(SAMPLE_JOBS)
-  const [jobsState, setJobsState] = useState<JobPreviewState>('ready')
 
-  const filteredJobs = useMemo(
-    () => filterJobsByType(jobs, selectedJobType),
-    [jobs, selectedJobType],
-  )
+  // Backend belum menyediakan endpoint publik loker; tidak mengarang endpoint/data.
+  const latestJobs: readonly JobSummary[] = []
+  const jobsState: JobListState = 'empty'
 
-  const selectJobType = useCallback((filter: JobTypeFilter) => {
-    setSelectedJobType(filter)
+  const selectTab = useCallback((tab: AudienceTab) => {
+    setAudienceTab(tab)
   }, [])
 
-  const resetJobFilter = useCallback(() => {
-    setSelectedJobType('Semua')
-    setJobsState('ready')
+  const handleTabKeyDown = useCallback((event: KeyboardEvent) => {
+    if (event.key === 'ArrowRight' || event.key === 'ArrowLeft') {
+      event.preventDefault()
+      setAudienceTab((prev) => (prev === 'applicant' ? 'company' : 'applicant'))
+    } else if (event.key === 'Home') {
+      event.preventDefault()
+      setAudienceTab('applicant')
+    } else if (event.key === 'End') {
+      event.preventDefault()
+      setAudienceTab('company')
+    }
   }, [])
 
   const activeSteps = audienceTab === 'applicant' ? APPLICANT_STEPS : COMPANY_STEPS
 
   return {
-    connection,
-    retryConnection,
-    highlights: PLATFORM_HIGHLIGHTS,
-    jobTypeFilters: JOB_TYPE_FILTERS,
-    selectedJobType,
-    selectJobType,
-    resetJobFilter,
-    jobsState,
-    filteredJobs,
-    totalJobsCount: jobs.length,
+    sampleProfile: SAMPLE_PROFILE,
     audienceTab,
-    setAudienceTab,
+    selectTab,
+    handleTabKeyDown,
     activeSteps,
+    latestJobs,
+    jobsState: jobsState as JobListState,
   }
 }

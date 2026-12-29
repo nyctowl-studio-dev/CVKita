@@ -3,7 +3,7 @@ interface HeaderProps {
 }
 
 export function Header({ onNavigate }: HeaderProps) {
-  const handleLinkClick = (to: string) => (event: MouseEvent) => {
+  const handleClick = (to: string) => (event: MouseEvent) => {
     event.preventDefault()
     onNavigate(to)
   }
@@ -11,33 +11,32 @@ export function Header({ onNavigate }: HeaderProps) {
   return (
     <header class="site-header">
       <div class="container header-inner">
-        <a href="/" class="brand" onClick={handleLinkClick('/')}>
-          <span class="brand-mark" aria-hidden="true">
-            C
-          </span>
-          <span>CVKita</span>
+        <a href="/" class="brand" onClick={handleClick('/')}>
+          CVKita
         </a>
 
         <nav class="header-nav" aria-label="Navigasi utama">
-          <a href="/#keunggulan" onClick={handleLinkClick('/#keunggulan')}>
-            Keunggulan
+          <a href="/jobs" class="header-link header-link--desktop" onClick={handleClick('/jobs')}>
+            Loker
           </a>
-          <a href="/#loker" onClick={handleLinkClick('/#loker')}>
-            Lowongan
-          </a>
-          <a href="/#cara-kerja" onClick={handleLinkClick('/#cara-kerja')}>
+          <a
+            href="/#cara-kerja"
+            class="header-link header-link--desktop"
+            onClick={handleClick('/#cara-kerja')}
+          >
             Cara kerja
           </a>
-        </nav>
-
-        <div class="header-actions">
-          <a href="/login" class="btn btn-ghost" onClick={handleLinkClick('/login')}>
+          <a href="/login" class="header-link" onClick={handleClick('/login')}>
             Masuk
           </a>
-          <a href="/register" class="btn btn-primary" onClick={handleLinkClick('/register')}>
+          <a
+            href="/register"
+            class="btn btn-primary header-btn"
+            onClick={handleClick('/register')}
+          >
             Daftar
           </a>
-        </div>
+        </nav>
       </div>
     </header>
   )
