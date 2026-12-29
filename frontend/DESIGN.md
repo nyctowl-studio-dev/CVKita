@@ -19,8 +19,9 @@ Dokumen ini aturan wajib untuk agent yang menulis UI. Jika sesuatu tidak diatur 
   --ink-secondary: #5C5C5C;
   --border: #E2E4E2;
   --border-control: #868A87;
-  --accent: #1F4E3D;
-  --accent-hover: #173B2E;
+  --accent: #1B2A4A;
+  --accent-hover: #111C33;
+  --gold: #C9962C;
   --danger: #9B2C2C;
 }
 body { background: var(--bg); color: var(--ink); font-family: "Schibsted Grotesk", system-ui, sans-serif; }
@@ -29,6 +30,8 @@ body { background: var(--bg); color: var(--ink); font-family: "Schibsted Grotesk
 
 - Warna hanya dari token. Di Tailwind pakai `bg-[var(--accent)]` atau daftarkan di theme.
 - `--accent` untuk tombol utama, tautan, dan teks status.
+- `--gold` hanya untuk garis bawah tab aktif dan tombol di blok navy (teks tombol `--ink`). Jangan untuk teks atau garis fokus di latar putih.
+- Di blok navy: teks putih, garis fokus `--gold`.
 - `--border-control` untuk garis input dan tombol sekunder.
 - `--danger` hanya untuk error, hapus, dan blokir.
 
@@ -83,7 +86,8 @@ Urutan bagian tetap. Tidak ada sidebar.
 - Endpoint publik: konfirmasi ke backend. Jangan mengarang endpoint atau data loker.
 
 **E. Penutup**
-- Judul "Mulai dari satu profil." dan tombol "Daftar".
+- Blok berlatar `--accent` selebar halaman.
+- Judul "Mulai dari satu profil." (putih) dan tombol "Daftar" berlatar `--gold`.
 
 **Footer:** nama produk dan tautan yang halamannya sudah ada.
 
@@ -99,7 +103,7 @@ Dilarang: statistik atau testimoni karangan, logo mitra palsu, label "MVP", stat
 | Status | teks saja, 14px 500, warna `--accent`: "Sedang merekrut" atau "Terbuka untuk kerja"; tanpa titik, ikon, atau latar |
 | Baris loker | posisi, UMKM, tipe, lokasi, gaji, tanggal; seluruh baris bisa diklik |
 | Rating | angka + skala, contoh "4,8 dari 5" |
-| Tab | bisa dipakai keyboard, `aria-selected` |
+| Tab | bisa dipakai keyboard, `aria-selected`; tab aktif bergaris bawah 2px `--gold` |
 
 Nama aksi konsisten di seluruh alur.
 
