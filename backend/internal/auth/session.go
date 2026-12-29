@@ -10,20 +10,20 @@ import (
 
 const (
 	SessionCookieName = "cvkita_session"
-	SessionTTL = 7 * 24 * time.Hour
+	SessionTTL        = 7 * 24 * time.Hour
 )
 
 func GenerateToken() (raw string, hash []byte, err error) {
-	b := make([]byte,32)
-	if _, err := rand.Read(b); err != nil{
-		return "", nil , err
+	b := make([]byte, 32)
+	if _, err := rand.Read(b); err != nil {
+		return "", nil, err
 	}
 	raw = base64.RawURLEncoding.EncodeToString(b)
 	sum := sha256.Sum256([]byte(raw))
 	return raw, sum[:], nil
 }
 
-func HashToken(raw string) []byte{
+func HashToken(raw string) []byte {
 	sum := sha256.Sum256([]byte(raw))
 	return sum[:]
 }
