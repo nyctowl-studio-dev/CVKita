@@ -1,105 +1,149 @@
-# CVKita — Frontend Design & Anti-Slop Rules
+# CVKita Frontend Design
 
-Stack: Preact + Tailwind CSS. Light mode saja untuk MVP.
-Arah visual: **editorial social & job index** yang tajam, padat, dan hidup — lebih dekat ke papan lowongan/jurnal independen daripada landing page SaaS atau brosur pemasaran.
+Dokumen ini aturan wajib untuk agent yang menulis UI. Jika sesuatu tidak diatur di sini, pilih yang paling sederhana. Jangan menambah dekorasi, halaman, fitur, atau dependensi sendiri.
 
----
+## 1. Produk
 
-## 1. Token warna
+- CVKita menghubungkan pelamar (semua kalangan) dengan UMKM di Indonesia.
+- Pembeda: riwayat diterima kerja yang tercatat, ulasan 1–5, komentar di CV dan loker.
+- Stack: Preact + Tailwind CSS. Ikon: lucide, stroke 1.5. Light mode saja.
+- Bahasa UI: Indonesia, sapaan "Anda", huruf kalimat (sentence case).
+
+## 2. Token
 
 ```css
 :root {
-  /* Basis netral dingin (tanpa krem #F7F5F0, tanpa dark neon) */
-  --bg-canvas: #FAFAFA;
-  --bg-surface: #FFFFFF;
-  --bg-subtle: #F2F2EF;
-
-  /* Tinta & garis */
-  --ink-primary: #141413;
-  --ink-secondary: #4A4A46;
-  --ink-muted: #666660;
-  --border-hairline: #E3E3DE;
-  --border-strong: #C9C9C2;
-
-  /* Aksen tunggal mikro — Signal Vermilion */
-  --accent-primary: #C93B1F;
-  --accent-soft: #FBECE8;
-
-  /* Error & aksi destruktif */
+  --bg: #FFFFFF;
+  --bg-subtle: #F4F5F4;
+  --ink: #1A1A1A;
+  --ink-secondary: #5C5C5C;
+  --border: #E2E4E2;
+  --border-control: #868A87;
+  --accent: #1F4E3D;
+  --accent-hover: #173B2E;
   --danger: #9B2C2C;
-  --danger-soft: #FDF2F2;
 }
+body { background: var(--bg); color: var(--ink); font-family: "Schibsted Grotesk", system-ui, sans-serif; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+```
 
-:focus-visible {
-  outline: 2px solid var(--ink-primary);
-  outline-offset: 2px;
-}
+- Warna hanya dari token. Di Tailwind pakai `bg-[var(--accent)]` atau daftarkan di theme.
+- `--accent` untuk tombol utama, tautan, dan teks status.
+- `--border-control` untuk garis input dan tombol sekunder.
+- `--danger` hanya untuk error, hapus, dan blokir.
 
-## 2. Tipografi
+## 3. Tipografi
 
-| Peran | Font | Ukuran |
-| --- | --- | --- |
-| Judul | Newsreader 500–600 | 24–32px |
-| UI dan isi | Plus Jakarta Sans 400–600 | 15–16px, line-height 1.6 |
-| Gaji, tanggal, label | IBM Plex Mono, tabular-nums | 12px |
+Satu keluarga: **Schibsted Grotesk** (Google Fonts, 400, 500, 700, 800).
 
-## 3. Layout
+| Peran | Berat | Desktop / mobile | Line-height |
+| --- | --- | --- | --- |
+| Judul hero | 800 | 56 / 36px | 1.1 |
+| Judul halaman | 700 | 32 / 28px | 1.2 |
+| Judul bagian | 700 | 24 / 22px | 1.3 |
+| Judul item | 700 | 18 / 18px | 1.4 |
+| Isi | 400 | 16px | 1.6 |
+| Label, meta | 500 | 14px | 1.4 |
 
-- Desktop: rail kiri 220px, kolom utama maks. 680px, rail kanan 280px (opsional).
-- Di bawah 768px: satu kolom, navigasi bawah.
-- Halaman auth: satu kolom maks. 400px, tanpa navigasi.
-- Daftar dipisah garis 1px, bukan kartu bertumpuk. Maks. 1 lapis bingkai.
-- Radius 4–6px. `rounded-full` hanya untuk avatar dan titik status.
+Angka gaji dan rating memakai `tabular-nums`. Tidak ada font mono, teks kapital semua, atau label kecil di atas judul.
 
-## 4. Komponen
+## 4. Layout
+
+- Container maks. 1120px, padding samping 24px (mobile 16px).
+- Spasi kelipatan 4px. Antar bagian: 96px (mobile 64px).
+- Breakpoint utama 768px. Harus rapi di 360px.
+- Rata kiri. Teks paragraf maks. 65 karakter per baris.
+- Radius 6px. `rounded-full` hanya untuk avatar.
+- Pisahkan daftar dengan garis 1px. Kartu hanya untuk contoh CV, tanpa bayangan.
+
+## 5. Landing page `/`
+
+Urutan bagian tetap. Tidak ada sidebar.
+
+**Header:** logo CVKita, "Loker", "Cara kerja", "Masuk", tombol "Daftar". Mobile: logo, "Masuk", "Daftar".
+
+**A. Hero** (desktop 2 kolom 7:5, mobile 1 kolom)
+- Judul: "Kerja Anda tercatat, bukan sekadar ditulis."
+- Subjudul: "Lamar kerja di UMKM, lalu kumpulkan riwayat dan ulasan dari tempat Anda bekerja."
+- Tombol utama "Buat profil" ke `/register`. Tombol sekunder "Lihat loker" ke `/jobs`.
+
+**B. Contoh CV** (kolom kanan hero; mobile di bawah tombol)
+- Berlabel jelas "Contoh profil".
+- Isi: nama, kota, status "Terbuka untuk kerja", 2 riwayat kerja (posisi, UMKM, periode, rating), 1 komentar pemilik usaha, keahlian dipisah koma.
+- Data contoh statis dan realistis. Jangan tampilkan sebagai pengguna asli.
+- Ini satu-satunya elemen visual menonjol di halaman.
+
+**C. Cara kerja** (`id="cara-kerja"`)
+- Tab "Pelamar" dan "UMKM", masing-masing 3 langkah bernomor.
+- Pelamar: buat profil; lamar loker; kumpulkan ulasan.
+- UMKM: buat profil usaha; pasang loker; catat yang diterima dan beri ulasan.
+
+**D. Loker terbaru**
+- Maks. 3 baris, lalu tautan "Semua loker".
+- Endpoint publik: konfirmasi ke backend. Jangan mengarang endpoint atau data loker.
+
+**E. Penutup**
+- Judul "Mulai dari satu profil." dan tombol "Daftar".
+
+**Footer:** nama produk dan tautan yang halamannya sudah ada.
+
+Dilarang: statistik atau testimoni karangan, logo mitra palsu, label "MVP", status server.
+
+## 6. Komponen
 
 | Komponen | Aturan |
 | --- | --- |
-| Button | primary (pine), secondary (outline), danger; tinggi 40px; state loading dan disabled |
-| Field | label selalu tampil, pesan error di bawah field |
-| Tombol Google | ikuti panduan branding Google (logo G resmi), teks "Lanjutkan dengan Google" |
-| Status | titik 6px + label mono (`OPEN TO WORK`), bukan pill warna-warni |
-| Baris loker | posisi, perusahaan, tipe · lokasi, aksi "Lihat loker" |
-| Skill | teks dipisah `·` |
+| Button | primary, secondary (outline), danger; tinggi 44px; state hover, fokus, loading, disabled |
+| Field | label selalu tampil; error di bawah field, terhubung via `aria-describedby` |
+| Tombol Google | ikuti branding Google, logo G resmi, teks "Lanjutkan dengan Google" |
+| Status | teks saja, 14px 500, warna `--accent`: "Sedang merekrut" atau "Terbuka untuk kerja"; tanpa titik, ikon, atau latar |
+| Baris loker | posisi, UMKM, tipe, lokasi, gaji, tanggal; seluruh baris bisa diklik |
+| Rating | angka + skala, contoh "4,8 dari 5" |
+| Tab | bisa dipakai keyboard, `aria-selected` |
 
-## 5. Rute dan akses
+Nama aksi konsisten di seluruh alur.
+
+## 7. Rute dan akses
 
 | Rute | Halaman | Akses |
 | --- | --- | --- |
-| `/login`, `/register` | Masuk, daftar | Tamu |
-| `/forgot-password`, `/reset-password`, `/verify-email` | Pemulihan dan verifikasi | Tamu / login |
-| `/onboarding` | Pilih peran dan slug | Login tanpa peran |
+| `/` | Landing | Publik |
+| `/jobs` | Daftar loker, filter tipe: Semua, Penuh waktu, Paruh waktu, Shift, Harian | Publik |
 | `/in/{slug}`, `/company/{slug}`, `/jobs/{slug}` | Profil dan loker | Publik |
+| `/login`, `/register` | Masuk, daftar (1 kolom 400px, tanpa navigasi) | Tamu |
+| `/forgot-password`, `/reset-password`, `/verify-email` | Pemulihan, verifikasi | Tamu / login |
+| `/onboarding` | Pilih peran dan slug | Login tanpa peran |
 | `/dashboard` | Daftar pelamar/UMKM | Login |
 | `/notifications`, `/settings` | Notifikasi, akun | Login |
 | `/admin` | Verifikasi, moderasi, blokir | Admin |
 
-## 6. Auth di frontend
+## 8. Auth
 
-- Tombol Google: navigasi penuh ke `GET /api/v1/auth/google` (bukan fetch). Backend yang mengurus OAuth.
-- Login CVKita: `POST /api/v1/auth/login` `{email, password}`.
-- Sesi: cookie HttpOnly. Jangan simpan token di localStorage.
+- Google: navigasi penuh ke `GET /api/v1/auth/google`, bukan fetch.
+- Akun CVKita: `POST /api/v1/auth/login` `{email, password}`.
+- Sesi cookie HttpOnly. Jangan simpan token di localStorage.
 - Saat aplikasi dimuat: `GET /api/v1/me` → `{id, email, role, slug, emailVerified}`.
-- Guard: 401 → `/login?next=...`; `role = null` → `/onboarding`; peran salah → halaman 403.
-- `next` hanya boleh path internal (diawali `/`, bukan `//`).
-- Guard hanya kenyamanan UI. Otorisasi sebenarnya ada di backend.
+- 401 → `/login?next=...`; `role = null` → `/onboarding`; peran salah → 403.
+- Di halaman publik, 401 berarti tamu: jangan redirect.
+- `next` hanya path internal: diawali `/`, bukan `//`, tanpa backslash.
+- Guard hanya kenyamanan UI. Otorisasi ada di backend.
 
-## 7. State dan pesan
+## 9. State dan pesan
 
-- Setiap halaman punya state loading, kosong, error, dan sukses.
-- Login gagal: "Email atau kata sandi salah." (jangan bocorkan email mana yang terdaftar).
+- Setiap halaman berdata punya state loading, kosong, error, sukses.
+- Login gagal: "Email atau kata sandi salah."
 - Akun diblokir: "Akun ini dinonaktifkan."
-- Lupa sandi: selalu "Jika email terdaftar, tautan sudah dikirim."
+- Lupa sandi: "Jika email terdaftar, tautan sudah dikirim."
 - Kosong: judul pendek, satu kalimat bantuan, satu aksi.
 
-## 8. Larangan
+## 10. Larangan
 
-Ungu/indigo default, gradasi, glassmorphism, neon, `rounded-2xl`, tembok pill badge, ikon Sparkles/Rocket, emoji di UI, hover membesar, data contoh "John Doe"/"Acme".
+Ungu/indigo, krem, terracotta, gradasi, glassmorphism, neon, `rounded-2xl`, pill badge berderet, titik status (bulatan di depan teks), ikon Sparkles/Rocket, emoji, panah `→` di teks tombol, pemisah `·`, animasi masuk saat scroll, hover membesar, "John Doe"/"Acme".
 
-## 9. Checklist sebelum merge
+## 11. Selesai jika
 
-- [ ] Warna hanya dari token.
+- [ ] Hanya token dan font di atas.
+- [ ] Rapi di 360px, 768px, 1280px.
 - [ ] Bisa dipakai penuh dengan keyboard, fokus terlihat.
-- [ ] Rapi di lebar 360px.
-- [ ] Empat state tersedia.
-- [ ] Ikon `lucide`, stroke 1.5.
+- [ ] Semua state tersedia.
+- [ ] Tidak ada item dari daftar larangan.
