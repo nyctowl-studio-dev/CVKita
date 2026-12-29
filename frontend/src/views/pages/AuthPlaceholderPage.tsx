@@ -18,9 +18,7 @@ export function AuthPlaceholderPage({ mode, nextPath, onNavigate }: AuthPlacehol
     <main class="auth-page">
       <div class="auth-card">
         <a href="/" class="brand" onClick={handleNav('/')}>
-          <span class="brand-mark" aria-hidden="true">
-            C
-          </span>
+          <span class="brand-mark" aria-hidden="true" />
           <span>CVKita</span>
         </a>
 

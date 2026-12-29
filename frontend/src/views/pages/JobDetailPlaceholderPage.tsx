@@ -22,10 +22,10 @@ export function JobDetailPlaceholderPage({ slug, onNavigate }: JobDetailPlacehol
 
       <main class="shell-main detail-page">
         <div class="container">
-          <div style={{ marginBottom: '20px' }}>
-            <a href="/#loker" class="btn-link" onClick={handleNav('/#loker')}>
+          <div style={{ marginBottom: '16px' }}>
+            <a href="/#indeks" class="btn-link" onClick={handleNav('/#indeks')}>
               <ArrowLeftIcon size={15} />
-              <span>Kembali ke daftar lowongan</span>
+              <span>Kembali ke indeks lowongan</span>
             </a>
           </div>
 
@@ -34,7 +34,7 @@ export function JobDetailPlaceholderPage({ slug, onNavigate }: JobDetailPlacehol
               <>
                 <div class="status-line" style={{ marginBottom: '12px' }}>
                   <span
-                    class={`status-dot ${job.isHiringUrgent ? 'status-dot--signal' : 'status-dot--accent'}`}
+                    class={`status-dot ${job.isHiringUrgent ? 'status-dot--accent' : 'status-dot--ink'}`}
                     aria-hidden="true"
                   />
                   <span class="mono-label">
@@ -42,33 +42,33 @@ export function JobDetailPlaceholderPage({ slug, onNavigate }: JobDetailPlacehol
                   </span>
                 </div>
 
-                <h1 class="section-title">{job.title}</h1>
-                <p class="job-company" style={{ fontSize: '16px', marginTop: '6px' }}>
+                <h1 class="masthead-title">{job.title}</h1>
+                <p class="job-company" style={{ fontSize: '15px', marginTop: '4px' }}>
                   {job.company}
                 </p>
 
-                <div class="job-meta mono-meta" style={{ marginTop: '14px' }}>
+                <div class="job-meta mono-meta" style={{ marginTop: '12px' }}>
                   <span>{job.type}</span>
                   <span aria-hidden="true">·</span>
                   <span class="status-line" style={{ gap: '4px' }}>
-                    <MapPinIcon size={13} />
+                    <MapPinIcon size={12} />
                     <span>{job.location}</span>
                   </span>
                   <span aria-hidden="true">·</span>
                   <span>{job.salaryRange}</span>
                 </div>
 
-                <p class="job-skills" style={{ marginTop: '14px' }}>
+                <p class="job-skills" style={{ marginTop: '12px' }}>
                   Keahlian: {job.skills.join(' · ')}
                 </p>
 
-                <div class="notice-box" style={{ marginTop: '24px' }}>
+                <div class="notice-box" style={{ marginTop: '20px' }}>
                   Ini adalah pratinjau struktur rute <span class="mono-meta">/jobs/{job.slug}</span>.
                   Detail lengkap, komentar lowongan, dan formulir lamaran akan terhubung setelah API
                   lowongan tersedia.
                 </div>
 
-                <div class="hero-actions" style={{ marginTop: 0 }}>
+                <div class="masthead-actions" style={{ marginTop: 0 }}>
                   <a href="/login" class="btn btn-primary" onClick={handleNav(`/login?next=${encodeURIComponent(`/jobs/${job.slug}`)}`)}>
                     Masuk untuk melamar
                   </a>
@@ -77,14 +77,14 @@ export function JobDetailPlaceholderPage({ slug, onNavigate }: JobDetailPlacehol
             ) : (
               <>
                 <span class="mono-label">404</span>
-                <h1 class="section-title" style={{ marginTop: '8px' }}>
+                <h1 class="masthead-title" style={{ marginTop: '6px' }}>
                   Lowongan tidak ditemukan
                 </h1>
-                <p class="section-subtitle" style={{ marginTop: '8px', marginBottom: '20px' }}>
+                <p class="masthead-lead" style={{ marginBottom: '18px' }}>
                   Tautan lowongan ini mungkin sudah ditutup atau belum tersedia.
                 </p>
-                <a href="/#loker" class="btn btn-secondary" onClick={handleNav('/#loker')}>
-                  Lihat contoh lowongan
+                <a href="/#indeks" class="btn btn-secondary" onClick={handleNav('/#indeks')}>
+                  Lihat indeks lowongan
                 </a>
               </>
             )}

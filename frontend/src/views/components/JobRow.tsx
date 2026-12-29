@@ -17,11 +17,11 @@ export function JobRow({ job, onOpenJob }: JobRowProps) {
   return (
     <article class="job-row">
       <div class="job-main">
-        <div class="job-heading">
+        <div class="job-title-line">
           <h3 class="job-title">{job.title}</h3>
           {job.isHiringUrgent && (
             <span class="status-line">
-              <span class="status-dot status-dot--signal" aria-hidden="true" />
+              <span class="status-dot status-dot--accent" aria-hidden="true" />
               <span class="mono-label">SEDANG MEREKRUT</span>
             </span>
           )}
@@ -31,7 +31,7 @@ export function JobRow({ job, onOpenJob }: JobRowProps) {
           <span>{job.type}</span>
           <span aria-hidden="true">·</span>
           <span class="status-line" style={{ gap: '4px' }}>
-            <MapPinIcon size={13} />
+            <MapPinIcon size={12} />
             <span>{job.location}</span>
           </span>
           <span aria-hidden="true">·</span>
@@ -44,7 +44,7 @@ export function JobRow({ job, onOpenJob }: JobRowProps) {
         <span class="job-salary">{job.salaryRange}</span>
         <a href={href} class="btn-link" onClick={handleClick}>
           <span>Lihat loker</span>
-          <ArrowRightIcon size={15} />
+          <ArrowRightIcon size={14} />
         </a>
       </div>
     </article>
