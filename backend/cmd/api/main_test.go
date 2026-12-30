@@ -30,7 +30,7 @@ func setupTestDist(t *testing.T) string {
 }
 
 func TestHealthEndpoint(t *testing.T) {
-	router := newRouter(setupTestDist(t))
+	router := newRouter(setupTestDist(t), nil, nil, nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/health", nil)
 	rec := httptest.NewRecorder()
 
@@ -53,7 +53,7 @@ func TestHealthEndpoint(t *testing.T) {
 }
 
 func TestHelloEndpoint(t *testing.T) {
-	router := newRouter(setupTestDist(t))
+	router := newRouter(setupTestDist(t), nil, nil, nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/hello", nil)
 	rec := httptest.NewRecorder()
 
@@ -76,7 +76,7 @@ func TestHelloEndpoint(t *testing.T) {
 }
 
 func TestHelloMethodNotAllowed(t *testing.T) {
-	router := newRouter(setupTestDist(t))
+	router := newRouter(setupTestDist(t), nil, nil, nil)
 	req := httptest.NewRequest(http.MethodPost, "/api/hello", nil)
 	rec := httptest.NewRecorder()
 
@@ -94,7 +94,7 @@ func TestHelloMethodNotAllowed(t *testing.T) {
 }
 
 func TestUnknownAPIRouteReturnsJSON404(t *testing.T) {
-	router := newRouter(setupTestDist(t))
+	router := newRouter(setupTestDist(t), nil, nil, nil)
 	req := httptest.NewRequest(http.MethodGet, "/api/does-not-exist", nil)
 	rec := httptest.NewRecorder()
 
@@ -109,7 +109,7 @@ func TestUnknownAPIRouteReturnsJSON404(t *testing.T) {
 }
 
 func TestStaticAndSPAFallback(t *testing.T) {
-	router := newRouter(setupTestDist(t))
+	router := newRouter(setupTestDist(t), nil, nil, nil)
 
 	t.Run("static asset", func(t *testing.T) {
 		req := httptest.NewRequest(http.MethodGet, "/assets/app.js", nil)
@@ -149,7 +149,7 @@ func TestStaticAndSPAFallback(t *testing.T) {
 }
 
 func TestMissingDistReturnsJSON404(t *testing.T) {
-	router := newRouter(filepath.Join(t.TempDir(), "missing"))
+	router := newRouter(t.TempDir(), nil, nil, nil)
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
 	rec := httptest.NewRecorder()
 
