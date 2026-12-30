@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"encoding/json"
 	"errors"
 	"log"
@@ -12,6 +13,10 @@ import (
 	"strings"
 	"syscall"
 	"time"
+
+	_ "github.com/jackc/pgx/v5/stdlib"
+
+	"github.com/nyctowl-studio-dev/CVKita/backend/internal/auth"
 )
 
 type healthResponse struct {
@@ -30,10 +35,49 @@ type errorResponse struct {
 func main() {
 	port := envOrDefault("APP_PORT", "9292")
 	distDir := envOrDefault("DIST_DIR", "./dist")
+	dbURL := strings.TrimSpace(os.Getenv("DATABASE_URL"))
+	appOrigin := envOrDefault("APP_ORIGIN", "http://localhost:5173")
+	cookieSecure := strings.EqualFold(envOrDefault("COOKIE_SECURE", "false"), "true")
+
+	smtpHost := envOrDefault("SMTP_HOST", "127.0.0.1")
+	smtpPort := envOrDefault("SMTP_PORT", "1025")
+	smtpFrom := envOrDefault("SMTP_FROM", "no-reply@cvkita.local")
+
+	if dbURL == "" {
+		log.Fatal("DATABASE_URL wajib diisi")
+	}
+
+	db, err := sql.Open("pgx", dbURL)
+	if err != nil {
+		log.Fatalf("gagal membuka koneksi database: %v", err)
+	}
+	defer func() { _ = db.Close() }()
+
+	pingCtx, pingCancel := context.WithTimeout(context.Background(), 5*time.Second)
+	if err := db.PingContext(pingCtx); err != nil {
+		pingCancel()
+		log.Fatalf("gagal ping database: %v", err)
+	}
+	pingCancel()
+
+	authRepo := auth.NewPostgresRepository(db)
+	authHandler := auth.NewHandler(authRepo, cookieSecure)
+
+	mailer := auth.NewSMTPMailer(smtpHost, smtpPort, smtpFrom)
+	recoveryRepo := auth.NewPostgresRecoveryRepository(db)
+	recoveryHandler := auth.NewRecoveryHandler(recoveryRepo, mailer, appOrigin)
+
+	googleHandler := auth.NewGoogleHandler(auth.GoogleConfig{
+		ClientID:     strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_ID")),
+		ClientSecret: strings.TrimSpace(os.Getenv("GOOGLE_CLIENT_SECRET")),
+		RedirectURL:  strings.TrimSpace(os.Getenv("GOOGLE_REDIRECT_URL")),
+		AppOrigin:    appOrigin,
+		CookieSecure: cookieSecure,
+	}, auth.NewPostgresOAuthRepository(db))
 
 	server := &http.Server{
 		Addr:              ":" + port,
-		Handler:           newRouter(distDir),
+		Handler:           newRouter(distDir, authHandler, recoveryHandler, googleHandler),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
@@ -62,7 +106,12 @@ func main() {
 	log.Println("Server CVKita berhenti dengan aman")
 }
 
-func newRouter(distDir string) http.Handler {
+func newRouter(
+	distDir string,
+	authHandler *auth.Handler,
+	recoveryHandler *auth.RecoveryHandler,
+	googleHandler *auth.GoogleHandler,
+) http.Handler {
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("/api/health", methodOnly(http.MethodGet, func(w http.ResponseWriter, _ *http.Request) {
@@ -75,6 +124,28 @@ func newRouter(distDir string) http.Handler {
 			Status:  "connected",
 		})
 	}))
+
+	// --- Auth (H2) ---
+	if authHandler != nil {
+		mux.HandleFunc("/api/v1/auth/register", methodOnly(http.MethodPost, authHandler.Register))
+		mux.HandleFunc("/api/v1/auth/login", methodOnly(http.MethodPost, authHandler.Login))
+		mux.HandleFunc("/api/v1/auth/logout", methodOnly(http.MethodPost, authHandler.Logout))
+		mux.HandleFunc("/api/v1/me", methodOnly(http.MethodGet, authHandler.Me))
+	}
+
+	// --- Email Verification & Password Reset ---
+	if recoveryHandler != nil {
+		mux.HandleFunc("/api/v1/auth/verify-email/request", methodOnly(http.MethodPost, recoveryHandler.RequestEmailVerification))
+		mux.HandleFunc("/api/v1/auth/verify-email", methodOnly(http.MethodPost, recoveryHandler.ConfirmEmailVerification))
+		mux.HandleFunc("/api/v1/auth/forgot-password", methodOnly(http.MethodPost, recoveryHandler.RequestPasswordReset))
+		mux.HandleFunc("/api/v1/auth/reset-password", methodOnly(http.MethodPost, recoveryHandler.ConfirmPasswordReset))
+	}
+
+	// --- Google OAuth ---
+	if googleHandler != nil {
+		mux.HandleFunc("/api/v1/auth/google", methodOnly(http.MethodGet, googleHandler.Start))
+		mux.HandleFunc("/api/v1/auth/google/callback", methodOnly(http.MethodGet, googleHandler.Callback))
+	}
 
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusNotFound, errorResponse{Error: "endpoint tidak ditemukan"})
