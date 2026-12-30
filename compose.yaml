@@ -40,5 +40,6 @@ services:
       - "127.0.0.1:1025:1025" # SMTP port
 
 volumes:
-  cvkita_pgdata:
-  cvkita_uploads:
+      - cvkita_pgdata:/var/lib/postgresql/data
+      - ./backend/migrations/setup.sql:/docker-entrypoint-initdb.d/01-setup.sql:ro
+      - ./backend/migrations/002_add_engine_role.sql:/docker-entrypoint-initdb.d/02-add-engine-role.sql:ro
