@@ -6,6 +6,9 @@ export type AppRoute =
   | { kind: 'job'; slug: string }
   | { kind: 'login'; next: string | null }
   | { kind: 'register' }
+  | { kind: 'forgot-password' }
+  | { kind: 'reset-password' }
+  | { kind: 'verify-email' }
   | { kind: 'not-found'; path: string }
 
 function sanitizeNextParam(raw: string | null): string | null {
@@ -36,6 +39,15 @@ export function parseRoute(pathname: string, search: string): AppRoute {
   }
   if (cleanPath === '/register') {
     return { kind: 'register' }
+  }
+  if (cleanPath === '/forgot-password') {
+    return { kind: 'forgot-password' }
+  }
+  if (cleanPath === '/reset-password') {
+    return { kind: 'reset-password' }
+  }
+  if (cleanPath === '/verify-email') {
+    return { kind: 'verify-email' }
   }
 
   return { kind: 'not-found', path: cleanPath }
