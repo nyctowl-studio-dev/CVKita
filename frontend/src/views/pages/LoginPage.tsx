@@ -40,7 +40,7 @@ export function LoginPage({ onLogin, onSuccess }: LoginPageProps) {
       footer={
         <span>
           Belum punya akun?{' '}
-          <a href="/register" class="font-medium text-[var(--accent)] hover:underline">
+          <a href="/register" class="text-link">
             Daftar
           </a>
         </span>
@@ -48,21 +48,19 @@ export function LoginPage({ onLogin, onSuccess }: LoginPageProps) {
     >
       <GoogleButton />
 
-      <div class="my-6 flex items-center gap-3 text-[14px] text-[var(--ink-secondary)]">
-        <div class="h-px flex-1 bg-[var(--border)]" />
+      <div class="auth-divider">
         <span>atau</span>
-        <div class="h-px flex-1 bg-[var(--border)]" />
       </div>
 
-      <form onSubmit={handleSubmit} class="space-y-4" noValidate>
+      <form onSubmit={handleSubmit} class="auth-form" noValidate>
         {error && (
-          <p role="alert" class="text-[14px] text-[var(--danger)]">
+          <p role="alert" class="auth-error">
             {error}
           </p>
         )}
 
-        <div>
-          <label for="login-email" class="block text-[14px] font-medium text-[var(--ink)] mb-1.5">
+        <div class="auth-field">
+          <label for="login-email" class="auth-label">
             Email
           </label>
           <input
@@ -72,16 +70,16 @@ export function LoginPage({ onLogin, onSuccess }: LoginPageProps) {
             autoComplete="email"
             value={email}
             onInput={(e) => setEmail((e.currentTarget as HTMLInputElement).value)}
-            class="w-full h-[44px] px-3 rounded-[6px] border border-[var(--border-control)] bg-[var(--bg)] text-[16px] text-[var(--ink)]"
+            class="auth-input"
           />
         </div>
 
-        <div>
-          <div class="flex items-center justify-between mb-1.5">
-            <label for="login-password" class="block text-[14px] font-medium text-[var(--ink)]">
+        <div class="auth-field">
+          <div class="auth-label-row">
+            <label for="login-password" class="auth-label">
               Kata sandi
             </label>
-            <a href="/forgot-password" class="text-[14px] text-[var(--accent)] hover:underline">
+            <a href="/forgot-password" class="text-link">
               Lupa sandi?
             </a>
           </div>
@@ -92,14 +90,14 @@ export function LoginPage({ onLogin, onSuccess }: LoginPageProps) {
             autoComplete="current-password"
             value={password}
             onInput={(e) => setPassword((e.currentTarget as HTMLInputElement).value)}
-            class="w-full h-[44px] px-3 rounded-[6px] border border-[var(--border-control)] bg-[var(--bg)] text-[16px] text-[var(--ink)]"
+            class="auth-input"
           />
         </div>
 
         <button
           type="submit"
           disabled={submitting}
-          class="w-full h-[44px] rounded-[6px] bg-[var(--accent)] text-white text-[15px] font-medium hover:bg-[var(--accent-hover)] disabled:opacity-60 transition-colors"
+          class="btn btn-primary auth-btn-full"
         >
           {submitting ? 'Memproses...' : 'Masuk'}
         </button>
