@@ -1,12 +1,18 @@
+import { useAuthController } from './controllers/useAuthController'
 import { useRouterController } from './controllers/useRouterController'
-import { AuthPlaceholderPage } from './views/pages/AuthPlaceholderPage'
+import { ForgotPasswordPage } from './views/pages/ForgotPasswordPage'
 import { JobDetailPlaceholderPage } from './views/pages/JobDetailPlaceholderPage'
 import { JobsPage } from './views/pages/JobsPage'
 import { LandingPage } from './views/pages/LandingPage'
+import { LoginPage } from './views/pages/LoginPage'
 import { NotFoundPage } from './views/pages/NotFoundPage'
+import { RegisterPage } from './views/pages/RegisterPage'
+import { ResetPasswordPage } from './views/pages/ResetPasswordPage'
+import { VerifyEmailPage } from './views/pages/VerifyEmailPage'
 
 export function App() {
   const { route, navigate } = useRouterController()
+  const { login, register, resolvePostAuthRoute } = useAuthController()
 
   switch (route.kind) {
     case 'landing':
@@ -16,9 +22,25 @@ export function App() {
     case 'job':
       return <JobDetailPlaceholderPage slug={route.slug} onNavigate={navigate} />
     case 'login':
-      return <AuthPlaceholderPage mode="login" nextPath={route.next} onNavigate={navigate} />
+      return (
+        <LoginPage
+          onLogin={login}
+          onSuccess={(me) => navigate(resolvePostAuthRoute(me, route.next))}
+        />
+      )
     case 'register':
-      return <AuthPlaceholderPage mode="register" onNavigate={navigate} />
+      return (
+        <RegisterPage
+          onRegister={register}
+          onSuccess={(me) => navigate(resolvePostAuthRoute(me))}
+        />
+      )
+    case 'forgot-password':
+      return <ForgotPasswordPage />
+    case 'reset-password':
+      return <ResetPasswordPage />
+    case 'verify-email':
+      return <VerifyEmailPage />
     case 'not-found':
       return <NotFoundPage path={route.path} onNavigate={navigate} />
   }
