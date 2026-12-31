@@ -16,3 +16,4 @@ backend/uploads/
 
 .zig-cache/
 zig-out/
+backend/api

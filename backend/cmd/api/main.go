@@ -2,9 +2,11 @@ package main
 
 import (
 	"context"
+	"crypto/sha256"
 	"database/sql"
 	"encoding/json"
 	"errors"
+	_ "github.com/jackc/pgx/v5/stdlib"
 	"log"
 	"net/http"
 	"os"
@@ -14,9 +16,9 @@ import (
 	"syscall"
 	"time"
 
-	_ "github.com/jackc/pgx/v5/stdlib"
-
 	"github.com/nyctowl-studio-dev/CVKita/backend/internal/auth"
+	"github.com/nyctowl-studio-dev/CVKita/backend/internal/handler"
+	"github.com/nyctowl-studio-dev/CVKita/backend/internal/middleware"
 )
 
 type healthResponse struct {
@@ -75,9 +77,14 @@ func main() {
 		CookieSecure: cookieSecure,
 	}, auth.NewPostgresOAuthRepository(db))
 
+	profileHandler := &handler.ProfileHandler{DB: db}
+	requireAuth := middleware.RequireAuth(func(r *http.Request) (*middleware.AuthUser, error) {
+		return loadUserFromSession(r, db)
+	})
+
 	server := &http.Server{
 		Addr:              ":" + port,
-		Handler:           newRouter(distDir, authHandler, recoveryHandler, googleHandler),
+		Handler:           newRouter(distDir, authHandler, recoveryHandler, googleHandler, profileHandler, requireAuth),
 		ReadHeaderTimeout: 5 * time.Second,
 		ReadTimeout:       10 * time.Second,
 		WriteTimeout:      10 * time.Second,
@@ -111,6 +118,8 @@ func newRouter(
 	authHandler *auth.Handler,
 	recoveryHandler *auth.RecoveryHandler,
 	googleHandler *auth.GoogleHandler,
+	profileHandler *handler.ProfileHandler,
+	requireAuth func(http.Handler) http.Handler,
 ) http.Handler {
 	mux := http.NewServeMux()
 
@@ -147,12 +156,50 @@ func newRouter(
 		mux.HandleFunc("/api/v1/auth/google/callback", methodOnly(http.MethodGet, googleHandler.Callback))
 	}
 
+	// --- Onboarding & Public Profile (H4) ---
+	if profileHandler != nil {
+		mux.HandleFunc("GET /api/v1/in/{slug}", profileHandler.GetApplicantBySlug)
+		mux.HandleFunc("GET /api/v1/company/{slug}", profileHandler.GetCompanyBySlug)
+		if requireAuth != nil {
+			mux.Handle("POST /api/v1/onboarding", requireAuth(http.HandlerFunc(profileHandler.Onboarding)))
+		}
+	}
+
 	mux.HandleFunc("/api/", func(w http.ResponseWriter, _ *http.Request) {
 		writeJSON(w, http.StatusNotFound, errorResponse{Error: "endpoint tidak ditemukan"})
 	})
 
 	mux.Handle("/", newSPAHandler(distDir))
+
 	return mux
+}
+
+func loadUserFromSession(r *http.Request, db *sql.DB) (*middleware.AuthUser, error) {
+	cookie, err := r.Cookie(auth.SessionCookieName)
+	if err != nil || strings.TrimSpace(cookie.Value) == "" {
+		return nil, errors.New("missing session cookie")
+	}
+
+	tokenHash := sha256.Sum256([]byte(cookie.Value))
+
+	var u middleware.AuthUser
+	var roleCode sql.NullString
+	var blockedAt sql.NullTime
+
+	err = db.QueryRowContext(r.Context(), `
+		SELECT u.id, COALESCE(r.code, ''), u.blocked_at
+		FROM sessions s
+		JOIN users u ON u.id = s.user_id
+		LEFT JOIN roles r ON r.id = u.role_id
+		WHERE s.token_hash = $1 AND s.expires_at > now()
+	`, tokenHash[:]).Scan(&u.ID, &roleCode, &blockedAt)
+	if err != nil {
+		return nil, err
+	}
+
+	u.Role = roleCode.String
+	u.IsActive = !blockedAt.Valid
+	return &u, nil
 }
 
 func methodOnly(method string, next http.HandlerFunc) http.HandlerFunc {
