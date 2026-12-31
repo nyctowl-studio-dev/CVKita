@@ -4,6 +4,9 @@ export type AppRoute =
   | { kind: 'landing' }
   | { kind: 'jobs' }
   | { kind: 'job'; slug: string }
+  | { kind: 'onboarding' }
+  | { kind: 'applicant-profile'; slug: string }
+  | { kind: 'company-profile'; slug: string }
   | { kind: 'login'; next: string | null }
   | { kind: 'register' }
   | { kind: 'forgot-password' }
@@ -31,6 +34,21 @@ export function parseRoute(pathname: string, search: string): AppRoute {
     const slug = decodeURIComponent(cleanPath.slice('/jobs/'.length))
     if (slug.length > 0 && !slug.includes('/')) {
       return { kind: 'job', slug }
+    }
+  }
+  if (cleanPath === '/onboarding') {
+    return { kind: 'onboarding' }
+  }
+  if (cleanPath.startsWith('/in/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/in/'.length))
+    if (slug.length > 0 && !slug.includes('/')) {
+      return { kind: 'applicant-profile', slug }
+    }
+  }
+  if (cleanPath.startsWith('/company/')) {
+    const slug = decodeURIComponent(cleanPath.slice('/company/'.length))
+    if (slug.length > 0 && !slug.includes('/')) {
+      return { kind: 'company-profile', slug }
     }
   }
   if (cleanPath === '/login') {
