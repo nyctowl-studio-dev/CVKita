@@ -40,7 +40,7 @@ export function RouteGuard({
     return null
   }
 
-  if (allowedRoles && !allowedRoles.includes(me.role)) {
+if (allowedRoles && (!me.role || !allowedRoles.includes(me.role))) {
     return (
       <main class="solo-page">
         <div class="solo-box">
